@@ -9,9 +9,9 @@ export class DecorDatabase extends Dexie {
 
   constructor() {
     super('decor-style-lab');
-    this.version(1).stores({
+    this.version(2).stores({
       profiles: 'userId, primaryStyle, testedAt',
-      images: 'id, style, roomType',
+      images: 'id, style, roomType, collectedAt',
       moodboards: 'id, createdAt',
       comparisons: 'id, moodBoardId, createdAt'
     });

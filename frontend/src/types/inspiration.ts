@@ -8,4 +8,5 @@ export interface InspirationImage {
   tags: string[];
   sourceDescription: string;
   collectedAt?: string;
+  note?: string;
 }

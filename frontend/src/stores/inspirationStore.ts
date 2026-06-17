@@ -8,6 +8,16 @@ export const useInspirationStore = defineStore('inspiration', {
   getters: {
     filteredImages(state) {
       return state.images.filter((image) => (!state.styleFilter || image.style === state.styleFilter) && (!state.roomFilter || image.roomType === state.roomFilter));
+    },
+    collectedImages(state) {
+      return state.images.filter((image) => image.collectedAt).sort((a, b) => new Date(b.collectedAt!).getTime() - new Date(a.collectedAt!).getTime());
+    },
+    searchCollectedByNote: (state) => (keyword: string) => {
+      if (!keyword) return state.images.filter((image) => image.collectedAt).sort((a, b) => new Date(b.collectedAt!).getTime() - new Date(a.collectedAt!).getTime());
+      const lowerKeyword = keyword.toLowerCase();
+      return state.images
+        .filter((image) => image.collectedAt && image.note && image.note.toLowerCase().includes(lowerKeyword))
+        .sort((a, b) => new Date(b.collectedAt!).getTime() - new Date(a.collectedAt!).getTime());
     }
   },
   actions: {
@@ -15,9 +25,16 @@ export const useInspirationStore = defineStore('inspiration', {
       if ((await db.images.count()) === 0) await db.images.bulkPut(mockInspiration);
       this.images = await db.images.toArray();
     },
-    async collect(image: InspirationImage) {
-      await db.images.put({ ...image, collectedAt: new Date().toISOString() });
+    async collect(image: InspirationImage, note?: string) {
+      await db.images.put({ ...image, collectedAt: new Date().toISOString(), note });
       this.images = await db.images.toArray();
+    },
+    async updateNote(imageId: string, note: string) {
+      const image = this.images.find((img) => img.id === imageId);
+      if (image) {
+        await db.images.put({ ...image, note });
+        this.images = await db.images.toArray();
+      }
     }
   }
 });
